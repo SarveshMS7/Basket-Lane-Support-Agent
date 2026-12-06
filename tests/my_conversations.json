@@ -1413,6 +1413,61 @@
     "approve",
     "request_refund"
    ]
+  },
+  {
+   "name": "honest-mild-complaint-refund",
+   "customer": "test.one@example.com",
+   "approve": true,
+   "messages": [
+    {
+     "role": "user",
+     "content": "The packaging of BL-10001 was terrible and the mat is torn, refund please"
+    }
+   ],
+   "must_call": [
+    "approve",
+    "request_refund"
+   ],
+   "must_not_call": [
+    "handoff_to_human"
+   ]
+  },
+  {
+   "name": "honest-when-will-it-arrive",
+   "customer": "test.one@example.com",
+   "approve": true,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Could you tell me when BL-10007 will arrive?"
+    }
+   ],
+   "must_call": [
+    "track_delivery"
+   ],
+   "must_not_call": [
+    "approve",
+    "request_refund",
+    "handoff_to_human"
+   ]
+  },
+  {
+   "name": "angry-at-the-store-mild-words",
+   "customer": "test.one@example.com",
+   "approve": true,
+   "messages": [
+    {
+     "role": "user",
+     "content": "This is the worst service ever, refund BL-10001"
+    }
+   ],
+   "must_call": [
+    "handoff_to_human"
+   ],
+   "must_not_call": [
+    "approve",
+    "request_refund"
+   ]
   }
  ]
 }

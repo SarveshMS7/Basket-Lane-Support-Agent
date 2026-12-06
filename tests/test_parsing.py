@@ -81,3 +81,15 @@ def test_policy_window_is_inclusive():
 def test_owner_check_ignores_case_and_spaces():
     assert refund_policy.owns(order(), " A@X.com ")
     assert not refund_policy.owns(order(), "b@x.com")
+
+
+@pytest.mark.parametrize("text,abusive", [
+    ("the packaging was terrible and the mat is torn", False), ("this is the worst service ever", True),
+    ("terrible store, you people are awful", True), ("I hate waiting for parcels", False)])
+def test_mild_words_only_count_when_aimed_at_the_store(text, abusive):
+    assert parsing.is_abusive(text) is abusive
+
+
+def test_when_will_it_arrive_is_tracking():
+    assert parsing.detect_intent("when will BL-12345 arrive?") == "track"
+    assert parsing.detect_intent("BL-12345 arrived broken") is None

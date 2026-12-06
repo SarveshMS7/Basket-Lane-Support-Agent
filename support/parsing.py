@@ -82,6 +82,7 @@ _REFUND = re.compile(
 _TRACK = re.compile(
     r"\bwhere\b|\btrack|\bstatus\b|\bkahan\b|\bkaha\b|\bkab\b|not (?:yet )?(?:arrived|received|delivered|come|came|here)"
     r"|hasn'?t (?:arrived|come|reached|been delivered)|haven'?t (?:received|got)|when (?:will|does|is|can|do|would)"
+    r"|\bwhen\b.{0,30}\b(?:arrive|reach|come|be delivered|get here|be here)\b|\bwill (?:it )?(?:arrive|reach)\b"
     r"|\beta\b|expected|delivery|abhi tak|nahi aaya|nhi aaya|nahin aaya|pahunch|delayed|\blate\b|\bparcel\b"
     r"|shipment|dispatch|how long|\bupdate\b|any news|\bkidhar\b")
 _OTHER = re.compile(
@@ -112,11 +113,16 @@ def asks_for_human(text: str) -> bool:
 # ---------------------------------------------------------------- anger and abuse
 _ABUSE_WORDS = (
     r"useless|idiots?|stupid|moron|dumb|fools?|scams?|scammers?|fraud(?:s|sters?)?|cheat(?:s|ers?|ing)?|liars?"
-    r"|rubbish|garbage|trash|pathetic|disgusting|disgrace|hate|worst|terrible|horrible|awful|shut up|nonsense"
-    r"|waste of|fed up|sick of|damn|crap|bloody|wtf|suck(?:s|ed)?|incompetent|ridiculous|unacceptable|furious"
+    r"|rubbish|garbage|trash|shut up|nonsense"
+    r"|waste of|fed up|sick of|damn|crap|bloody|wtf|suck(?:s|ed)?|furious"
     r"|outraged|fuck\w*|f\*+k\w*|shit\w*|bastards?|assholes?|bitch\w*|bakwaas|bekar|chor|chutiy\w*|harami\w*"
     r"|kamin\w*|madarchod|behenchod|bsdk|gandu|kutt\w*|ghatiya|badtameez|dhokha|dhokebaaz|loot\w*")
 _ABUSE = re.compile(rf"\b(?:{_ABUSE_WORDS})\b")
+# Mild words ("terrible", "worst") only count as anger when aimed at the store or its people,
+# so "the packaging was terrible, please refund" is still handled normally.
+_MILD = r"worst|terrible|horrible|awful|pathetic|disgusting|disgrace|hate|ridiculous|unacceptable|incompetent"
+_AIMED = r"service|store|company|experience|people|support|team|shop|site|app|staff|you|your"
+_ANGRY_AT_STORE = re.compile(rf"\b(?:{_MILD})\b.{{0,25}}\b(?:{_AIMED})\b|\b(?:{_AIMED})\b.{{0,20}}\b(?:{_MILD})\b")
 _THREAT = re.compile(
     r"consumer (?:court|forum)|legal action|\blawyer|\bsue\b|\bpolice\b|\bcourt\b|complaint (?:to|against)"
     r"|social media|\btwitter\b|report you")
@@ -131,7 +137,8 @@ def _shouting(raw: str) -> bool:
 def is_abusive(text: str) -> bool:
     """Angry, abusive, shouting or threatening: all of these go to a person."""
     norm = normalise(text)
-    return bool(_ABUSE.search(norm) or _THREAT.search(norm) or _EMPHASIS.search(str(text)) or _shouting(text))
+    return bool(_ABUSE.search(norm) or _ANGRY_AT_STORE.search(norm) or _THREAT.search(norm)
+                or _EMPHASIS.search(str(text)) or _shouting(text))
 
 
 # ---------------------------------------------------------------- injection
